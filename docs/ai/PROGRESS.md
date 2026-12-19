@@ -20,6 +20,18 @@
 | 12 | REST API v1 + docs | done | 36 new API tests; full suite 514 passed (2 skipped); Postman collection run against the dev server: 35 requests, 52 assertions, 0 failures; see phase report below |
 | 13 | QA + hardening | done | 19 new acceptance tests; full suite 530 passed (2 conditional skips), 0 failures; build, Pint, route:list, fresh migrate+seed all clean; see phase report below |
 
+## 2026-12-20: Dynamic logo and favicon updates
+
+**Done**
+- New logo, favicon and other file-setting uploads use Spatie Media Library on the configured `MEDIA_DISK` (`s3` in the checked environment); `SettingService::fileUrl()` returns the media URL.
+- Existing local-path assets remain available through the settings-file route until replaced. No automatic migration is performed.
+- Favicon rendering uses the current general setting across storefront, admin, authentication, maintenance and order-print layouts. Logo consumers continue to resolve their URL through `SettingService`.
+
+**Files:** `Modules/Setting/app/Models/Setting.php`, `Modules/Setting/app/Services/SettingService.php`, Setting feature tests, and the shared favicon/rendering changes.
+**DB changes:** None; uses the existing Spatie `media` table.
+**Verification:** Setting tests and `StorefrontPagesTest`: 57 passed (367 assertions); setting-file route listed successfully; Pint and `git diff --check` clean.
+**Open issues / next step:** None. No npm install or build is required.
+
 ## Shared-file edits log
 (For edits to files outside a phase's owned list, record the file, the phase and what changed.)
 
