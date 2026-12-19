@@ -1415,3 +1415,9 @@ This step translated the Courier and Report modules (admin pages, statuses, mess
 - Fix: removed `composer.lock` from `.gitignore` (shared-file edit) so the PHP 8.3-safe lock (Symfony 7.4) is committed, and removed `--ignore-platform-reqs` from `postinstall` (shared-file edit, `package.json`).
 - Verified: `composer validate` OK; `composer install --dry-run --no-dev` resolves from the lock.
 - The owner must commit and push `composer.lock`.
+
+**Update: Hostinger build PHP has no ext-sodium.** Added `--ignore-platform-req=ext-sodium` to the composer step of `postinstall` (package.json). Only lcobucci/jwt EdDSA/Blake2b signers need sodium; Passport uses RSA; app code never calls sodium_*.
+
+**Update: Hostinger Git deploy runs a plain `composer install`.** Added `"ext-sodium": "8.3.0"` to `composer.json` `config.platform` (a config change, no dependency change). `composer update --lock` refreshed only the content-hash and platform-overrides; all 146 package versions are identical. Removed the now-redundant `--ignore-platform-req=ext-sodium` from `postinstall`.
+
+**Update: Hostinger deploy PHP has proc_open disabled.** Removed `@php artisan package:discover` from post-autoload-dump and the `post-update-cmd` vendor:publish line in `composer.json`, because Composer runs `@php` scripts as child processes. Laravel PackageManifest rebuilds bootstrap/cache/packages.php automatically (verified locally). The lock hash is unaffected.
