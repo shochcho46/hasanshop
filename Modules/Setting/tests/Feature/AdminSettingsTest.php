@@ -295,6 +295,85 @@ class AdminSettingsTest extends TestCase
         Storage::disk('public')->assertMissing($second);
     }
 
+    public function test_uploaded_logo_is_served_without_the_storage_symlink(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('settings/logo-abc.png', 'PNGDATA');
+        Storage::disk('public')->put('private/other.txt', 'nope');
+        app(SettingService::class)->set('general', 'logo', 'settings/logo-abc.png');
+
+        $url = app(SettingService::class)->fileUrl('general.logo');
+        $this->assertSame(route('settings.file', ['path' => 'settings/logo-abc.png']), $url);
+        $this->assertStringNotContainsString('/storage/', $url);
+
+        $response = $this->get($url)->assertOk();
+        $this->assertStringContainsString('immutable', $response->headers->get('Cache-Control'));
+
+        // Only files under settings/ are served; traversal and missing files are 404.
+        $this->get('/setting-files/private/other.txt')->assertNotFound();
+        $this->get('/setting-files/settings/../private/other.txt')->assertNotFound();
+        $this->get('/setting-files/settings/missing.png')->assertNotFound();
+    }
+
+    public function test_latest_uploaded_logo_and_favicon_are_used_in_admin_and_storefront_views(): void
+    {
+        Storage::fake('public');
+        $admin = $this->editor();
+        $payload = [
+            'store_name' => 'Hasan Shop BD',
+            'phone' => '01712345678',
+            'email' => 'hello@hasanshop.test',
+            'currency_symbol' => '৳',
+            'timezone' => 'Asia/Dhaka',
+            'site_status' => 'live',
+            'facebook' => '',
+            'hero_title' => '',
+        ];
+
+        $saveAssets = function (string $logoName, string $faviconName) use ($admin, $payload): void {
+            $this->actingAs($admin, 'admin')
+                ->put(route('admin.settings.update', 'general'), $payload + [
+                    'logo' => UploadedFile::fake()->image($logoName, 200, 80),
+                    'favicon' => UploadedFile::fake()->image($faviconName, 32, 32),
+                ])
+                ->assertSessionHasNoErrors();
+        };
+
+        $saveAssets('logo-first.png', 'favicon-first.png');
+        $firstLogoUrl = app(SettingService::class)->fileUrl('general.logo');
+        $firstFaviconUrl = app(SettingService::class)->fileUrl('general.favicon');
+
+        $saveAssets('logo-latest.png', 'favicon-latest.png');
+        $latestLogoUrl = app(SettingService::class)->fileUrl('general.logo');
+        $latestFaviconUrl = app(SettingService::class)->fileUrl('general.favicon');
+
+        $this->assertNotSame($firstLogoUrl, $latestLogoUrl);
+        $this->assertNotSame($firstFaviconUrl, $latestFaviconUrl);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee($latestLogoUrl, false)
+            ->assertSee($latestFaviconUrl, false)
+            ->assertDontSee($firstLogoUrl, false)
+            ->assertDontSee($firstFaviconUrl, false);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.settings.edit', 'general'))
+            ->assertOk()
+            ->assertSee($latestLogoUrl, false)
+            ->assertSee($latestFaviconUrl, false)
+            ->assertDontSee($firstLogoUrl, false)
+            ->assertDontSee($firstFaviconUrl, false);
+
+        $this->get(route('adminLogin'))
+            ->assertOk()
+            ->assertSee($latestLogoUrl, false)
+            ->assertSee($latestFaviconUrl, false);
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee($latestFaviconUrl, false);
+    }
+
     public function test_public_settings_contain_no_secrets(): void
     {
         $service = app(SettingService::class);

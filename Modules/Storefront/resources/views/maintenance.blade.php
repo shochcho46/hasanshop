@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="no-js">
 <head>
-    @include('storefront::partials.head')
+    @include('storefront::partials.head', ['favicon' => $favicon ?? null])
     <meta name="robots" content="noindex">
     <title>{{ $storeName }} · {{ __('storefront::shop.back_soon') }}</title>
     <style>

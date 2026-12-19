@@ -8,6 +8,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    @include('layouts.favicon')
     <title>{{ __('setting::settings.maintenance.title', ['store' => $storeName]) }}</title>
     <style>
         :root { --ink: #0E0B16; --paper: #FBF8F3; --mute: #6B6577;

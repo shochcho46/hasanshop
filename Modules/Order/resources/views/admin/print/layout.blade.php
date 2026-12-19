@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    @include('layouts.favicon')
     <title>@yield('title') · {{ $store['name'] ?? config('app.name') }}</title>
     @if (app()->getLocale() === 'bn')
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
