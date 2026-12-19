@@ -34,6 +34,7 @@ class StorefrontOpen
                 'storeName' => (string) $this->settings->get('general.store_name', config('app.name')),
                 'message' => $message,
                 'phone' => $this->settings->get('general.phone'),
+                'favicon' => $this->settings->fileUrl('general.favicon'),
             ], Response::HTTP_SERVICE_UNAVAILABLE)
             ->header('Retry-After', '600');
     }

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Setting\Http\Controllers\Admin\SettingController;
+use Modules\Setting\Http\Controllers\SettingFileController;
 use Modules\Setting\Support\SettingSchema;
 
 Route::prefix('admin/settings')->name('admin.settings.')->middleware('auth:admin')->group(function () {
@@ -19,3 +20,8 @@ Route::prefix('admin/settings')->name('admin.settings.')->middleware('auth:admin
         ->middleware('permission:settings.edit,admin')
         ->name('update');
 });
+
+// Public: uploaded logo / favicon / hero image, served without needing the public/storage symlink.
+Route::get('setting-files/{path}', SettingFileController::class)
+    ->where('path', '.*')
+    ->name('settings.file');

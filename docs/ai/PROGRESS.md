@@ -20,6 +20,17 @@
 | 12 | REST API v1 + docs | done | 36 new API tests; full suite 514 passed (2 skipped); Postman collection run against the dev server: 35 requests, 52 assertions, 0 failures; see phase report below |
 | 13 | QA + hardening | done | 19 new acceptance tests; full suite 530 passed (2 conditional skips), 0 failures; build, Pint, route:list, fresh migrate+seed all clean; see phase report below |
 
+## 2026-12-20: Dynamic logo and favicon updates
+
+**Done**
+- Logo and favicon uploads are served from the public settings storage route. Each upload gets a new stored filename, so immutable browser caching still displays the latest replacement without a query token or asset rebuild.
+- Favicon rendering now uses the current general setting across storefront, admin, authentication, maintenance and order-print layouts. Logo consumers continue to resolve their URL through `SettingService`.
+
+**Files:** Setting service/routes/file controller and feature tests; shared favicon partial; admin, storefront, customer-auth, maintenance and order-print Blade views; storefront maintenance middleware.
+**DB changes:** None.
+**Verification:** `AdminSettingsTest` and `StorefrontPagesTest`: 36 passed; setting-file route listed successfully; Pint and `git diff --check` clean.
+**Open issues / next step:** None. No npm install or build is required.
+
 ## Shared-file edits log
 (For edits to files outside a phase's owned list, record the file, the phase and what changed.)
 

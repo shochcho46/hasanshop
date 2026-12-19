@@ -3,11 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E0B16">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-@if (! empty($favicon))
-    <link rel="icon" href="{{ $favicon }}">
-@else
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/storefront/mark.svg') }}">
-@endif
+@include('layouts.favicon', ['faviconUrl' => $favicon ?? null, 'faviconFallback' => 'images/storefront/mark.svg'])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">

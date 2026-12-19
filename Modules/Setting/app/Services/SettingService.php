@@ -205,11 +205,11 @@ class SettingService
             return null;
         }
 
-        // Local public-disk files: build the URL from the current request host
-        // (asset()), so the logo/favicon work whatever APP_URL says
-        // (hasanshop.test, 127.0.0.1:8000, the live domain). Other disks keep their own URL.
+        // Local public-disk files are served by our own route (SettingFileController), so they
+        // work without the public/storage symlink and on whatever host the request came in on.
+        // Other disks keep their own URL.
         if (config('filesystems.disks.'.self::FILE_DISK.'.driver') === 'local') {
-            return asset('storage/'.ltrim($path, '/'));
+            return route('settings.file', ['path' => ltrim($path, '/')]);
         }
 
         return Storage::disk(self::FILE_DISK)->url($path);
