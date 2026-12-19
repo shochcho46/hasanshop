@@ -1408,3 +1408,5 @@ This step translated the Courier and Report modules (admin pages, statuses, mess
 - Setting tests 36 passed; Courier tests 94 passed; LangParity 56 passed; Report/I18n tests that touch settings 25 passed. The full suite was not re-run (as requested).
 - pint passed; `route:list --path=admin/settings` OK; `php artisan optimize` caches build fine (cleared afterwards).
 - `node scripts/postinstall.mjs` locally prints skipped and exits 0.
+
+**Update (same day):** the owner asked for the commands directly in `package.json`, like their other project. `scripts/postinstall.mjs` was deleted, and the `deploy`, `optimize` and `clear` scripts were removed. `postinstall` is now `composer install --no-dev --optimize-autoloader --no-scripts --ignore-platform-reqs && php artisan optimize:clear && php artisan migrate --force && php artisan passport:keys --force && npm run build && php artisan optimize:clear`. Note: it runs on every `npm install`, including locally, where `--no-dev` removes phpunit and pint (restore them with `composer install`).
