@@ -4,7 +4,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "postinstall": "composer install --no-dev --optimize-autoloader --no-scripts --ignore-platform-reqs && php artisan optimize:clear && php artisan migrate --force && php artisan passport:keys --force && npm run build && php artisan optimize:clear"
+        "postinstall": "composer install --no-dev --optimize-autoloader --no-scripts --ignore-platform-reqs && php artisan optimize:clear && php artisan migrate --force && php artisan passport:keys --force && php artisan optimize:clear"
     },
     "devDependencies": {
         "@popperjs/core": "^2.11.6",
