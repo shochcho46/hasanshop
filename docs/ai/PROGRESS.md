@@ -23,12 +23,13 @@
 ## 2026-12-20: Dynamic logo and favicon updates
 
 **Done**
-- Logo and favicon uploads are served from the public settings storage route. Each upload gets a new stored filename, so immutable browser caching still displays the latest replacement without a query token or asset rebuild.
-- Favicon rendering now uses the current general setting across storefront, admin, authentication, maintenance and order-print layouts. Logo consumers continue to resolve their URL through `SettingService`.
+- New logo, favicon and other file-setting uploads use Spatie Media Library on the configured `MEDIA_DISK` (`s3` in the checked environment); `SettingService::fileUrl()` returns the media URL.
+- Existing local-path assets remain available through the settings-file route until replaced. No automatic migration is performed.
+- Favicon rendering uses the current general setting across storefront, admin, authentication, maintenance and order-print layouts. Logo consumers continue to resolve their URL through `SettingService`.
 
-**Files:** Setting service/routes/file controller and feature tests; shared favicon partial; admin, storefront, customer-auth, maintenance and order-print Blade views; storefront maintenance middleware.
-**DB changes:** None.
-**Verification:** `AdminSettingsTest` and `StorefrontPagesTest`: 36 passed; setting-file route listed successfully; Pint and `git diff --check` clean.
+**Files:** `Modules/Setting/app/Models/Setting.php`, `Modules/Setting/app/Services/SettingService.php`, Setting feature tests, and the shared favicon/rendering changes.
+**DB changes:** None; uses the existing Spatie `media` table.
+**Verification:** Setting tests and `StorefrontPagesTest`: 57 passed (367 assertions); setting-file route listed successfully; Pint and `git diff --check` clean.
 **Open issues / next step:** None. No npm install or build is required.
 
 ## Shared-file edits log
