@@ -1,0 +1,35 @@
+<?php
+
+// Error pages (resources/views/errors/*). See docs/ai/I18N.md.
+
+return [
+    'not_found_title' => 'Page not found',
+    'not_found_heading' => 'This page wandered off.',
+    'not_found_text' => 'The link may be old or the product may no longer be available.',
+    'back_home' => 'Back to home',
+    'browse_products' => 'Browse products',
+    'search_products' => 'Search products',
+    'search' => 'Search',
+    'server_title' => 'Something went wrong',
+    'server_heading' => 'Something went wrong on our side.',
+    'server_text' => 'Please try again in a moment. Your cart is safe.',
+    'back_to_shop' => 'Back to the shop',
+    'go_back' => 'Go back',
+    'try_again' => 'Try again',
+    'back_to_dashboard' => 'Back to dashboard',
+    'forbidden_title' => 'Access denied',
+    'forbidden_heading' => 'You do not have permission to view this page.',
+    'forbidden_text' => 'If you think this is a mistake, please contact the store admin.',
+    'expired_title' => 'Page expired',
+    'expired_heading' => 'This page has expired.',
+    'expired_text' => 'The page was open for too long. Please go back, refresh the page and try again.',
+    'too_many_title' => 'Too many requests',
+    'too_many_heading' => 'Too many tries in a short time.',
+    'too_many_text' => 'Please wait a minute and then try again.',
+    'unavailable_title' => 'Be right back',
+    'unavailable_heading' => 'We are doing some maintenance.',
+    'unavailable_text' => 'The shop will be back shortly. Thank you for your patience.',
+    'client_title' => 'Request could not be completed',
+    'client_heading' => 'We could not complete that request.',
+    'client_text' => 'Please go back and try again.',
+];

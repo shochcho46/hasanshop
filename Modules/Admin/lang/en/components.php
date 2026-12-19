@@ -1,0 +1,40 @@
+<?php
+
+// Shared admin Blade components (resources/views/components/**). See docs/ai/I18N.md.
+
+return [
+    'confirm_deletion' => 'Confirm Deletion',
+    'delete_question' => 'Are you sure you want to delete this item?',
+    'close' => 'Close',
+    'yes_delete' => 'Yes, Delete',
+    'search' => 'Search',
+    'search_placeholder' => 'Search...',
+    'from' => 'From:',
+    'to' => 'To:',
+    'confirm_title' => 'Are you sure?',
+    'confirm_message' => 'Please confirm this action.',
+    'confirm_button' => 'Confirm',
+    'cancel' => 'Cancel',
+    'empty_title' => 'Nothing here yet',
+    'filter' => 'Filter',
+    'reset' => 'Reset',
+    'image' => 'Image',
+    'current_image' => 'Current image',
+    'drop_image' => 'Drag and drop or click to choose an image',
+    'drop_images' => 'Drag and drop or click to choose images',
+    'remove_image' => 'Remove the saved image',
+    'breadcrumb' => 'Breadcrumb',
+    'dashboard' => 'Dashboard',
+    'status' => [
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'in_stock' => 'In Stock',
+        'low_stock' => 'Low Stock',
+        'out_of_stock' => 'Out Of Stock',
+        'featured' => 'Featured',
+        'unlimited' => 'Unlimited',
+        'untracked' => 'Untracked',
+        'verified' => 'Verified',
+        'rejected' => 'Rejected',
+    ],
+];

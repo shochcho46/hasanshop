@@ -1,0 +1,40 @@
+<?php
+
+// Shared admin Blade components (resources/views/components/**). See docs/ai/I18N.md.
+
+return [
+    'confirm_deletion' => 'মুছে ফেলা নিশ্চিত করুন',
+    'delete_question' => 'আপনি কি নিশ্চিত যে এটি মুছে ফেলতে চান?',
+    'close' => 'বন্ধ করুন',
+    'yes_delete' => 'হ্যাঁ, মুছে ফেলুন',
+    'search' => 'খুঁজুন',
+    'search_placeholder' => 'খুঁজুন...',
+    'from' => 'শুরু:',
+    'to' => 'শেষ:',
+    'confirm_title' => 'আপনি কি নিশ্চিত?',
+    'confirm_message' => 'অনুগ্রহ করে কাজটি নিশ্চিত করুন।',
+    'confirm_button' => 'নিশ্চিত করুন',
+    'cancel' => 'বাতিল',
+    'empty_title' => 'এখানে এখনো কিছু নেই',
+    'filter' => 'ফিল্টার',
+    'reset' => 'রিসেট',
+    'image' => 'ছবি',
+    'current_image' => 'বর্তমান ছবি',
+    'drop_image' => 'ছবি টেনে এনে ছাড়ুন, অথবা ক্লিক করে বেছে নিন',
+    'drop_images' => 'ছবিগুলো টেনে এনে ছাড়ুন, অথবা ক্লিক করে বেছে নিন',
+    'remove_image' => 'সেভ করা ছবিটি সরিয়ে দিন',
+    'breadcrumb' => 'পেজের অবস্থান',
+    'dashboard' => 'ড্যাশবোর্ড',
+    'status' => [
+        'active' => 'সক্রিয়',
+        'inactive' => 'নিষ্ক্রিয়',
+        'in_stock' => 'স্টকে আছে',
+        'low_stock' => 'স্টক কম',
+        'out_of_stock' => 'স্টক শেষ',
+        'featured' => 'ফিচার্ড',
+        'unlimited' => 'সীমাহীন',
+        'untracked' => 'ট্র্যাক করা হয় না',
+        'verified' => 'যাচাইকৃত',
+        'rejected' => 'বাতিল',
+    ],
+];

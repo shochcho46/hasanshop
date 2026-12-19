@@ -1,0 +1,14 @@
+{
+    "Admin": true,
+    "User": true,
+    "Role": true,
+    "Setting": true,
+    "Category": true,
+    "Product": true,
+    "Cart": true,
+    "Order": true,
+    "Courier": true,
+    "Payment": true,
+    "Report": true,
+    "Storefront": true
+}
