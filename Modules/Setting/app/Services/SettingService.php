@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Modules\Setting\Models\Setting;
 use Modules\Setting\Support\SettingSchema;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Throwable;
 
 /**
@@ -30,6 +31,7 @@ class SettingService
 {
     public const CACHE_KEY = 'settings.all';
 
+    /** Disk used only to resolve and clean up legacy path-based setting assets. */
     public const FILE_DISK = 'public';
 
     public const FILE_DIRECTORY = 'settings';
@@ -61,7 +63,21 @@ class SettingService
         [$group, $name] = $this->split($key);
         $row = $this->all()["{$group}.{$name}"] ?? null;
 
-        return $row !== null && $row['value'] !== null && $row['value'] !== '';
+        if ($row === null) {
+            return false;
+        }
+
+        if ($row['value'] !== null && $row['value'] !== '') {
+            return true;
+        }
+
+        if ($row['type'] !== 'file') {
+            return false;
+        }
+
+        $setting = Setting::query()->where('group', $group)->where('key', $name)->first();
+
+        return $setting?->getFirstMedia($setting->fileCollectionName()) !== null;
     }
 
     /**
@@ -138,7 +154,7 @@ class SettingService
     {
         $values = [];
         $oldFiles = [];
-        $newFiles = [];
+        $newMedia = [];
 
         try {
             foreach (SettingSchema::fields($group) as $key => $field) {
@@ -157,16 +173,28 @@ class SettingService
 
                     case 'file':
                         $upload = $validated[$key] ?? null;
+                        $setting = null;
+                        if ($upload instanceof UploadedFile || in_array($key, $clear, true)) {
+                            $setting = Setting::query()->where('group', $group)->where('key', $key)->first();
+                        }
+
                         if ($upload instanceof UploadedFile) {
-                            $path = $upload->store(self::FILE_DIRECTORY, self::FILE_DISK);
-                            if ($path === false) {
-                                throw new \RuntimeException("Could not store the uploaded {$key}.");
-                            }
-                            $newFiles[] = $path;
-                            $oldFiles[] = $this->get("{$group}.{$key}");
-                            $values[$key] = $path;
+                            $setting ??= Setting::query()->firstOrCreate(
+                                ['group' => $group, 'key' => $key],
+                                ['value' => null, 'type' => 'file', 'is_encrypted' => false],
+                            );
+
+                            $oldFiles[] = [
+                                'media' => $setting->getMedia($setting->fileCollectionName()),
+                                'path' => $this->get("{$group}.{$key}"),
+                            ];
+                            $newMedia[] = $setting->addMedia($upload)->toMediaCollection($setting->fileCollectionName());
+                            $values[$key] = null;
                         } elseif (in_array($key, $clear, true)) {
-                            $oldFiles[] = $this->get("{$group}.{$key}");
+                            $oldFiles[] = [
+                                'media' => $setting?->getMedia($setting->fileCollectionName()) ?? collect(),
+                                'path' => $this->get("{$group}.{$key}"),
+                            ];
                             $values[$key] = null;
                         }
                         break;
@@ -181,16 +209,19 @@ class SettingService
 
             $this->setMany($group, $values);
         } catch (Throwable $e) {
-            // Roll back freshly stored uploads so a failed save leaves no orphans.
-            foreach ($newFiles as $path) {
-                Storage::disk(self::FILE_DISK)->delete($path);
+            foreach ($newMedia as $media) {
+                $media->delete();
             }
 
             throw $e;
         }
 
-        foreach (array_filter($oldFiles, fn ($p) => is_string($p) && $p !== '') as $path) {
-            Storage::disk(self::FILE_DISK)->delete($path);
+        foreach ($oldFiles as $oldFile) {
+            foreach ($oldFile['media'] as $media) {
+                $media->delete();
+            }
+
+            $this->deleteLegacyFile($oldFile['path']);
         }
     }
 
@@ -199,20 +230,46 @@ class SettingService
      */
     public function fileUrl(string $key): ?string
     {
-        $path = $this->get($key);
+        [$group, $name] = $this->split($key);
+        if (SettingSchema::typeFor($group, $name) !== 'file') {
+            return null;
+        }
+
+        $row = $this->all()["{$group}.{$name}"] ?? null;
+        if ($row === null) {
+            return null;
+        }
+
+        $setting = Setting::query()->where('group', $group)->where('key', $name)->first();
+        $media = $setting?->getFirstMedia($setting->fileCollectionName());
+        if ($media instanceof Media) {
+            return $media->getUrl();
+        }
+
+        $path = $this->decode($row['value'], $row['type'], $row['encrypted']);
 
         if (! is_string($path) || $path === '') {
             return null;
         }
 
-        // Local public-disk files are served by our own route (SettingFileController), so they
-        // work without the public/storage symlink and on whatever host the request came in on.
-        // Other disks keep their own URL.
+        // Legacy local files use our route so they work without the public/storage symlink.
+        // New uploads return Media Library's URL above.
         if (config('filesystems.disks.'.self::FILE_DISK.'.driver') === 'local') {
             return route('settings.file', ['path' => ltrim($path, '/')]);
         }
 
         return Storage::disk(self::FILE_DISK)->url($path);
+    }
+
+    private function deleteLegacyFile(mixed $path): void
+    {
+        if (! is_string($path)
+            || ! str_starts_with($path, self::FILE_DIRECTORY.'/')
+            || str_contains($path, '..')) {
+            return;
+        }
+
+        Storage::disk(self::FILE_DISK)->delete($path);
     }
 
     /**
