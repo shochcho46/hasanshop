@@ -1,0 +1,56 @@
+{
+  "resources/js/app.js": {
+    "file": "assets/app-BpR4YvDv.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/sass/app.scss": {
+    "file": "assets/app-D-sv12UV.css",
+    "src": "resources/sass/app.scss",
+    "isEntry": true
+  },
+  "resources/storefront/css/app.css": {
+    "file": "assets/app-DLFk68Ed.css",
+    "src": "resources/storefront/css/app.css",
+    "isEntry": true
+  },
+  "resources/storefront/js/app.js": {
+    "file": "assets/app-BYyFZvm9.js",
+    "name": "app",
+    "src": "resources/storefront/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/storefront/js/motion.js",
+      "resources/storefront/js/gallery.js",
+      "resources/storefront/js/checkout.js"
+    ]
+  },
+  "resources/storefront/js/checkout.js": {
+    "file": "assets/checkout-BOIJs9-s.js",
+    "name": "checkout",
+    "src": "resources/storefront/js/checkout.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/storefront/js/app.js"
+    ]
+  },
+  "resources/storefront/js/gallery.js": {
+    "file": "assets/gallery-l-ByVyZB.js",
+    "name": "gallery",
+    "src": "resources/storefront/js/gallery.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/storefront/js/app.js"
+    ]
+  },
+  "resources/storefront/js/motion.js": {
+    "file": "assets/motion-CoHHrixJ.js",
+    "name": "motion",
+    "src": "resources/storefront/js/motion.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/storefront/js/app.js"
+    ]
+  }
+}
