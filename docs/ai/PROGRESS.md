@@ -1410,3 +1410,8 @@ This step translated the Courier and Report modules (admin pages, statuses, mess
 - `node scripts/postinstall.mjs` locally prints skipped and exits 0.
 
 **Update (same day):** the owner asked for the commands directly in `package.json`, like their other project. `scripts/postinstall.mjs` was deleted, and the `deploy`, `optimize` and `clear` scripts were removed. `postinstall` is now `composer install --no-dev --optimize-autoloader --no-scripts --ignore-platform-reqs && php artisan optimize:clear && php artisan migrate --force && php artisan passport:keys --force && npm run build && php artisan optimize:clear`. Note: it runs on every `npm install`, including locally, where `--no-dev` removes phpunit and pint (restore them with `composer install`).
+
+**Update: Hostinger deploy fix.** The build failed with `In Request.php line 119: syntax error, unexpected token "{"`. Cause: `composer.lock` was gitignored, so Hostinger resolved packages fresh, and `--ignore-platform-reqs` bypassed the `platform.php 8.3.0` pin, which installed Symfony 8.x (PHP ≥ 8.4.1) on PHP 8.3.
+- Fix: removed `composer.lock` from `.gitignore` (shared-file edit) so the PHP 8.3-safe lock (Symfony 7.4) is committed, and removed `--ignore-platform-reqs` from `postinstall` (shared-file edit, `package.json`).
+- Verified: `composer validate` OK; `composer install --dry-run --no-dev` resolves from the lock.
+- The owner must commit and push `composer.lock`.
